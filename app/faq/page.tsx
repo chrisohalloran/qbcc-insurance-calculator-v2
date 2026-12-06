@@ -28,7 +28,7 @@ const faqSchema = {
       name: "When is QBCC insurance required?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "QBCC Home Warranty Insurance is required for most residential building work in Queensland valued at $3,300 or more (including labour and materials). This includes new home construction; renovations, alterations, and additions; repairs, restoration, and improvements; and swimming pool construction.",
+        text: "QBCC Home Warranty Insurance is required for most residential building work in Queensland valued over $3,300 (including labour, materials and GST). This includes new home construction; renovations, alterations, and additions; repairs, restoration, and improvements; and swimming pool construction.",
       },
     },
     {
@@ -118,8 +118,8 @@ export default function FAQPage() {
             <AccordionTrigger>When is QBCC insurance required?</AccordionTrigger>
             <AccordionContent>
               <p className="mb-4">
-                QBCC Home Warranty Insurance is required for most residential building work in Queensland valued at
-                $3,300 or more (including labor and materials).
+                QBCC Home Warranty Insurance is required for most residential building work in Queensland valued over
+                $3,300 (including labour, materials and GST).
               </p>
               <p className="mb-4">This includes:</p>
               <ul className="list-disc pl-6 mb-4 space-y-2">

@@ -434,8 +434,8 @@ export function CalculatorForm() {
               </p>
               {result.premium === 0 && (
                 <p className="mt-3 text-sm text-blue-100">
-                  Below the calculator&apos;s $3,300 premium threshold. Confirm
-                  whether your work needs cover.
+                  The total insurable value must exceed $3,300 for a QBCC
+                  premium estimate. Confirm whether your work needs cover.
                 </p>
               )}
               <div className="mt-5 grid gap-2">

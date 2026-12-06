@@ -62,7 +62,7 @@ export const guides = {
     author: "Building Compliance Expert",
     content: `
       <h2>Insurance Requirements for New Construction</h2>
-      <p>When building a new home in Queensland, QBCC home warranty insurance is mandatory for all residential construction work valued at $3,300 or more. This insurance provides protection for homeowners against:</p>
+      <p>When building a new home in Queensland, QBCC home warranty insurance is required for most residential construction work valued over $3,300 (including labour, materials and GST). This insurance provides protection for homeowners against:</p>
       
       <ul>
         <li>Non-completion of building work</li>
@@ -80,8 +80,8 @@ export const guides = {
       <h2>Insurance Requirements for Renovations</h2>
       <p>For renovation projects, the insurance requirements depend on the nature and value of the work:</p>
       
-      <h3>Renovations Valued at $3,300 or More</h3>
-      <p>QBCC home warranty insurance is mandatory for renovation work valued at $3,300 or more that involves:</p>
+      <h3>Renovations Valued Over $3,300</h3>
+      <p>QBCC home warranty insurance is mandatory for renovation work valued over $3,300 that involves:</p>
       <ul>
         <li>Structural changes to the building</li>
         <li>Addition of new rooms or extensions</li>
@@ -136,7 +136,7 @@ export const guides = {
     author: "QBCC Regulatory Advisor",
     content: `
       <h2>Mandatory Insurance Requirements</h2>
-      <p>In Queensland, QBCC Home Warranty Insurance is legally required for most residential construction work valued at $3,300 or more (including GST). This insurance is designed to protect homeowners against financial loss if a builder fails to complete the work or if defects emerge after completion.</p>
+      <p>In Queensland, QBCC Home Warranty Insurance is legally required for most residential construction work valued over $3,300 (including GST). This insurance is designed to protect homeowners against financial loss if a builder fails to complete the work or if defects emerge after completion.</p>
       
       <h2>Types of Work Requiring Insurance</h2>
       
@@ -149,7 +149,7 @@ export const guides = {
       </ul>
       
       <h3>Renovations and Extensions</h3>
-      <p>Insurance is required for renovations and extensions valued at $3,300 or more that involve:</p>
+      <p>Insurance is required for renovations and extensions valued over $3,300 that involve:</p>
       <ul>
         <li>Structural alterations</li>
         <li>Adding new rooms</li>
@@ -160,7 +160,7 @@ export const guides = {
       <h3>Other Residential Construction</h3>
       <p>Insurance is also required for:</p>
       <ul>
-        <li>Swimming pool construction (valued at $3,300 or more)</li>
+        <li>Swimming pool construction (valued over $3,300)</li>
         <li>Retaining walls (when part of a residential construction project)</li>
         <li>Relocating or raising a house</li>
       </ul>
@@ -185,7 +185,7 @@ export const guides = {
       <h3>Minor Works</h3>
       <p>Insurance is not required for:</p>
       <ul>
-        <li>Work valued under $3,300</li>
+        <li>Primary work valued at $3,300 or less</li>
         <li>Painting (interior or exterior)</li>
         <li>Landscaping (unless it includes structural retaining walls)</li>
         <li>Fencing (standalone projects)</li>

@@ -58,7 +58,7 @@ export default function WhoNeedsItPage() {
         <h2>Projects that may not be insurable</h2>
         <p>QBCC publishes clear exclusions. Common examples include:</p>
         <ul>
-          <li>Projects below the $3,300 threshold.</li>
+          <li>Primary work valued at $3,300 or less.</li>
           <li>Multiple-unit dwellings over 3 storeys above a car park.</li>
           <li>Specific non-residential classes of work.</li>
           <li>Owner-builder work under the statutory owner-builder framework.</li>

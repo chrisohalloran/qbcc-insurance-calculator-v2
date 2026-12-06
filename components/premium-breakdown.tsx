@@ -23,7 +23,8 @@ const formatCurrency = (value: number): string => {
 }
 
 export function PremiumBreakdown({ type, originalValue, units, premium }: PremiumBreakdownProps) {
-  const perDwelling = originalValue >= 3300 ? Math.max(3300, originalValue / units) : originalValue / units
+  const meetsValueThreshold = premium > 0
+  const perDwelling = meetsValueThreshold ? Math.max(3300, originalValue / units) : 0
   const roundedValue = perDwelling === 3300 ? 3300 : Math.ceil(perDwelling / 1000) * 1000
   // Determine if this is a high-value calculation (over $3M)
   const isHighValue = roundedValue && roundedValue > 3000000
@@ -39,19 +40,15 @@ export function PremiumBreakdown({ type, originalValue, units, premium }: Premiu
   // Calculate per-unit premium for multiple units
   const premiumPerUnit = units > 1 ? premium / units : premium
 
-  // Check if value is below minimum threshold
-  const isBelowMinimum = originalValue < 3300
-
   return (
     <div className="space-y-4">
       {/* Minimum threshold warning */}
-      {isBelowMinimum && (
+      {!meetsValueThreshold && (
         <Alert className="bg-amber-50 dark:bg-amber-950/30 border-amber-200 dark:border-amber-800">
           <AlertTriangle className="h-4 w-4" />
-          <AlertTitle>Below Minimum Threshold</AlertTitle>
+          <AlertTitle>Value Threshold Not Met</AlertTitle>
           <AlertDescription>
-            The insurable value is below the minimum threshold of $3,300. No premium is payable for values below this
-            threshold.
+            The total insurable value must exceed $3,300 before a premium applies.
           </AlertDescription>
         </Alert>
       )}
@@ -78,10 +75,10 @@ export function PremiumBreakdown({ type, originalValue, units, premium }: Premiu
           </div>
 
           {/* Step 2: Minimum Threshold Check */}
-          {isBelowMinimum ? (
+          {!meetsValueThreshold ? (
             <div className="flex justify-between items-center">
               <span className="text-muted-foreground">Minimum threshold check:</span>
-              <span className="font-medium text-amber-600 dark:text-amber-400">Below $3,300 minimum</span>
+              <span className="font-medium text-amber-600 dark:text-amber-400">$3,300 or less</span>
             </div>
           ) : (
             <>
@@ -134,18 +131,18 @@ export function PremiumBreakdown({ type, originalValue, units, premium }: Premiu
           <div className="pt-2 border-t space-y-2 mt-2">
             <div className="flex justify-between items-center">
               <span className="font-medium">Net premium (excl. GST):</span>
-              <span className="font-medium">{isBelowMinimum ? "$0.00" : `$${formatCurrency(premium / 1.1)}`}</span>
+              <span className="font-medium">{!meetsValueThreshold ? "$0.00" : `$${formatCurrency(premium / 1.1)}`}</span>
             </div>
             <div className="flex justify-between items-center">
               <span className="font-medium">GST (10%):</span>
               <span className="font-medium">
-                {isBelowMinimum ? "$0.00" : `$${formatCurrency(premium - premium / 1.1)}`}
+                {!meetsValueThreshold ? "$0.00" : `$${formatCurrency(premium - premium / 1.1)}`}
               </span>
             </div>
             <div className="flex justify-between items-center">
               <span className="font-semibold">Total premium (incl. GST):</span>
               <span className="text-xl sm:text-2xl font-bold">
-                {isBelowMinimum ? "$0.00" : `$${formatCurrency(premium)}`}
+                {!meetsValueThreshold ? "$0.00" : `$${formatCurrency(premium)}`}
               </span>
             </div>
           </div>
@@ -158,13 +155,13 @@ export function PremiumBreakdown({ type, originalValue, units, premium }: Premiu
           <AccordionContent className="space-y-3 text-xs sm:text-sm">
             <div>
               <h4 className="font-semibold mb-1">Minimum Threshold</h4>
-              <p>The minimum insurable value is $3,300. Any amount below this threshold results in a premium of $0.</p>
+              <p>The total insurable value must exceed $3,300. For eligible multi-unit work, the rated value per dwelling may still use the minimum premium band.</p>
             </div>
 
             <div>
               <h4 className="font-semibold mb-1">Standard Calculation</h4>
               <p>
-                For values between $3,300 and $3,000,000, premiums are calculated based on the QBCC premium table (effective 1 July 2020, verified current as of March 2026).
+                For eligible work with a rated value up to $3,000,000, premiums are calculated based on the QBCC premium table (effective 1 July 2020, verified current as of March 2026).
               </p>
             </div>
 

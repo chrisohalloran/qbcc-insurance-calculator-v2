@@ -125,7 +125,7 @@ export default async function CostsPage() {
 
         <h2>Minimum threshold to pay a premium</h2>
         <p>
-          For projects under $3,300, home warranty premium is generally not payable. Once value exceeds that threshold, premium obligations begin and the amount is mapped against QBCC premium tables.
+          For primary work valued at $3,300 or less, home warranty premium is generally not payable. Once value exceeds that threshold, premium obligations begin and the amount is mapped against QBCC premium tables.
         </p>
 
         <h2>Single dwelling vs multiple dwellings</h2>
