@@ -8,11 +8,45 @@ const base = {
   units: 1,
   insurableValue: 450000,
 };
+test("the full project value must exceed $3,300 before rating the QBCC premium", () => {
+  for (const [workType, aboveThreshold, minimumPerDwelling] of [
+    ["new-construction", 197.5, 194.25],
+    ["renovation", 214.85, 209.85],
+  ] as const) {
+    for (const units of [1, 2]) {
+      for (const insurableValue of [3299.99, 3300]) {
+        const quote = calculateQuote({ workType, units, insurableValue });
+        assert.equal(quote.premium, 0, `${workType}, ${units} dwelling(s), ${insurableValue}`);
+        assert.equal(quote.total, 0);
+      }
+    }
+
+    assert.equal(
+      calculateQuote({ workType, units: 1, insurableValue: 3300.01 }).premium,
+      aboveThreshold,
+    );
+
+    for (const insurableValue of [3300.01, 6000, 6600]) {
+      assert.equal(
+        calculateQuote({ workType, units: 2, insurableValue }).premium,
+        2 * minimumPerDwelling,
+      );
+    }
+  }
+});
+
+test("the QBCC value gate does not suppress a separately assessed QLeave levy", () => {
+  const quote = calculateQuote({
+    ...base,
+    insurableValue: 3300,
+    qleaveCostExGst: 150000,
+  });
+  assert.equal(quote.premium, 0);
+  assert.equal(quote.qleave, 862.5);
+  assert.equal(quote.total, 862.5);
+});
+
 test("official table anchors and QLeave GST threshold", () => {
-  assert.equal(
-    calculateQuote({ ...base, insurableValue: 3300 }).premium,
-    194.25,
-  );
   assert.equal(
     calculateQuote({ ...base, insurableValue: 50000 }).premium,
     411.5,

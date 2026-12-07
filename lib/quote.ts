@@ -4,7 +4,7 @@ import {
   calculateQLDRenovationPremium,
   calculateMultipleUnitsPremium,
 } from "./premium-calculator";
-import { MAX_UNITS } from "./validation";
+import { MAX_UNITS, MIN_INSURABLE_VALUE } from "./validation";
 
 export const SITE_URL = "https://www.qbccinsurancecalculator.com.au";
 export const RATE_VERSION = "qbcc-2020-07-01-qleave-2026-09-13";
@@ -56,16 +56,19 @@ export function calculateQuote(input: QuoteInput): Quote {
   const value = Math.round(input.insurableValue * 100) / 100;
   const qleaveBasis =
     Math.round((input.qleaveCostExGst ?? value / 1.1) * 100) / 100;
+  // Check the total job value before applying the per-dwelling rating bands.
   const premium =
-    Math.round(
-      (input.workType === "new-construction"
-        ? input.units === 1
-          ? calculateQLDHomeWarrantyPremium(value)
-          : calculateMultipleDwellingsPremium(value, input.units)
-        : input.units === 1
-          ? calculateQLDRenovationPremium(value)
-          : calculateMultipleUnitsPremium(value, input.units)) * 100,
-    ) / 100;
+    value <= MIN_INSURABLE_VALUE
+      ? 0
+      : Math.round(
+          (input.workType === "new-construction"
+            ? input.units === 1
+              ? calculateQLDHomeWarrantyPremium(value)
+              : calculateMultipleDwellingsPremium(value, input.units)
+            : input.units === 1
+              ? calculateQLDRenovationPremium(value)
+              : calculateMultipleUnitsPremium(value, input.units)) * 100,
+        ) / 100;
   const qleave =
     qleaveBasis >= 150000 ? Math.round(qleaveBasis * 0.00575 * 100) / 100 : 0;
   return {
