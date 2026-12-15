@@ -143,7 +143,7 @@ export default function PrivacyPage() {
                 We do not sell your contact details.
               </p>
               <p>
-                If you start a quote form but don't send it, we delete those details after 90 days. We keep quote requests you send for 2 years, then delete them. Calculator runs linked to your details are deleted with them, and other calculator runs are deleted after 2 years. We keep waitlist emails until you unsubscribe or we close the waitlist, then delete them.
+                If you start a quote form but don't send it, we delete those details after 90 days. We keep quote requests you send for 2 years, then delete them. Calculator runs linked to your details are deleted with them, and other calculator runs are deleted after 2 years. We keep waitlist emails for up to 2 years, then delete them. You can ask us to delete yours at any time by emailing chris@levasolutions.com.au.
               </p>
             </section>
 

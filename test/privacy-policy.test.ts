@@ -56,7 +56,7 @@ test("privacy policy names the overseas email and database processors and matche
   );
   assert.ok(
     text.includes(
-      "We keep waitlist emails until you unsubscribe or we close the waitlist, then delete them.",
+      "We keep waitlist emails for up to 2 years, then delete them. You can ask us to delete yours at any time by emailing chris@levasolutions.com.au.",
     ),
   );
   assert.ok(
