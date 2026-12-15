@@ -15,8 +15,13 @@ import {
 import { parseLeadContact, parseLeadEmail } from "@/lib/lead-validation";
 import { MAX_UNITS, normalizeEmail } from "@/lib/validation";
 import { db } from "@/lib/db";
+import {
+  LEAD_CAPTURED_SERVER_EVENT_NAME,
+  sendGa4ServerEvent,
+} from "@/lib/ga4-server";
 import { assertDeliverableLead } from "@/lib/lead-delivery";
 import { guardPublicPost, readJsonBody } from "@/lib/request-guards";
+import { getContractValueBand } from "@/lib/value-bands";
 
 export const runtime = "nodejs";
 
@@ -356,6 +361,14 @@ async function sendLeadEmails(
   assertDeliverableLead(lead);
   const notificationEmail = leadNotificationEmail();
   if (!resendApiKey() || !notificationEmail) {
+    console.info(
+      JSON.stringify({
+        event: "lead_email_noop",
+        reason: !resendApiKey()
+          ? "RESEND_API_KEY is not set"
+          : "LEAD_NOTIFICATION_EMAIL is not set",
+      }),
+    );
     return { record: false, customer: false };
   }
 
@@ -406,6 +419,9 @@ async function persistLeadToDatabase(lead: LeadCaptureData): Promise<boolean> {
       total: lead.quoteData.total,
       status: "submitted",
       source: lead.source,
+      // Records consent to the one estimate email only; it is not marketing consent
+      // under the Spam Act, and nothing may later use it to email these people.
+      consent: lead.source === "post-calculation",
     });
   } catch (error) {
     console.error("Lead database persist failed", {
@@ -460,6 +476,7 @@ const receipts = new Map<
 >();
 
 export async function POST(request: NextRequest) {
+  const started = Date.now();
   try {
     const blocked = guardPublicPost(request);
     if (blocked) return blocked;
@@ -614,6 +631,36 @@ export async function POST(request: NextRequest) {
     if (isLocalLeadStorageEnabled() && !previous) {
       sendNotificationEmail(leadData).catch((error) => {
         console.error("Failed to save notification:", error);
+      });
+    }
+
+    if (!previous) {
+      const valueBand = getContractValueBand(leadData.quoteData.insurableValue);
+      const formId =
+        leadData.analytics?.leadCaptureTrigger === "estimate_page"
+          ? "estimate_email_quote"
+          : leadData.source === "draft_prep_waitlist"
+            ? "draft_prep_waitlist"
+            : "email_quote";
+      console.info(
+        JSON.stringify({
+          event: "lead_captured",
+          tool: "lead_capture",
+          outcome: receipt.deliveryStatus,
+          workType: leadData.quoteData.workType || undefined,
+          valueBand,
+          units: leadData.quoteData.units,
+          duration_ms: Math.max(0, Date.now() - started),
+        }),
+      );
+      void sendGa4ServerEvent({
+        name: LEAD_CAPTURED_SERVER_EVENT_NAME,
+        params: {
+          form_id: formId,
+          value_band: valueBand,
+          delivery_status: receipt.deliveryStatus,
+          source: leadData.source,
+        },
       });
     }
 

@@ -3,25 +3,57 @@ import assert from "node:assert/strict";
 import { renderToStaticMarkup } from "react-dom/server";
 import PrivacyPage, { metadata } from "../app/privacy/page";
 
-test("privacy policy names the overseas email and database processors", () => {
+function visibleText(html: string): string {
+  return html
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&#x27;|&apos;/g, "'")
+    .replace(/&amp;/g, "&")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+test("privacy policy names the overseas email and database processors and matches Tom's legal redlines", () => {
   const html = renderToStaticMarkup(PrivacyPage());
-  assert.match(html, /Resend processes quote emails in the United States/);
+  const text = visibleText(html);
+
+  assert.match(text, /Last updated 15 December 2026/);
+  assert.match(text, /Resend processes quote emails in the United States/);
   assert.match(
-    html,
+    text,
     /Neon may store this data outside Australia, including in the United States/,
   );
   assert.match(
-    html,
+    text,
     /Analytics data is processed by Google \(Analytics and Tag Manager\), PostHog, and Vercel/,
   );
-  assert.doesNotMatch(html, /connected webhook/);
-  assert.doesNotMatch(html, /TODO/);
-  assert.match(html, /operated by Leva Solutions/);
-  assert.match(html, /The registered legal entity is Leva Solutions Pty Ltd/);
+  assert.doesNotMatch(text, /connected webhook/);
+  assert.doesNotMatch(text, /TODO/);
+  assert.match(text, /operated by Leva Solutions/);
+  assert.ok(
+    text.includes(
+      "The registered legal entity is Leva Solutions Pty Ltd (ABN 80 692 829 299).",
+    ),
+  );
+  assert.ok(
+    text.includes(
+      "so we can see where the form isn't working. We don't email you about a form you didn't send.",
+    ),
+  );
+  assert.ok(
+    text.includes(
+      "Email you the estimate you ask for, once. We only email you again if you reply to us or ask us to.",
+    ),
+  );
+  assert.ok(
+    text.includes(
+      "Keep details from a form you started but didn't send, for up to 90 days, to fix problems with the form.",
+    ),
+  );
+  assert.match(text, /delete those details after 90 days/);
+  assert.match(text, /keep quote requests you send for 2 years/);
   assert.match(html, /chris@levasolutions\.com\.au/);
   assert.doesNotMatch(html, /Striking/i);
   assert.doesNotMatch(html, /strikinggroup/i);
-  assert.doesNotMatch(html, /\bABN\b|\bACN\b|\b\d{2}\s?\d{3}\s?\d{3}\s?\d{3}\b/);
   assert.match(String(metadata.description), /Leva Solutions/);
   assert.doesNotMatch(String(metadata.description), /Striking|strikinggroup/i);
 });

@@ -100,11 +100,19 @@ function nodesOfType(blocks: unknown, type: string): Array<Record<string, unknow
   return found;
 }
 
-test("llms.txt names the site, stays under 2 KB, and lists 3 to 5 site URLs without prices", () => {
+test("llms.txt follows the AC99.11 structure with MCP section, official QBCC source, and no prices", () => {
   const bytes = readFileSync(new URL("../public/llms.txt", import.meta.url));
   const text = bytes.toString("utf8");
-  assert.ok(bytes.byteLength < 2048, `llms.txt is ${bytes.byteLength} bytes`);
-  assert.match(text, /QBCC Home Warranty Insurance Calculator/);
+  assert.match(text, /^# QBCC Home Warranty Insurance Calculator\n/m);
+  assert.equal((text.match(/^# /gm) ?? []).length, 1);
+  assert.match(text, /^> .+/m);
+  assert.match(text, /^## Pages$/m);
+  assert.match(text, /^## MCP$/m);
+  assert.match(text, /https:\/\/www\.qbccinsurancecalculator\.com\.au\/mcp/);
+  assert.match(text, /premium_calculator/);
+  assert.match(text, /premium_table_lookup/);
+  assert.match(text, /read-only, no sign-in/i);
+  assert.match(text, /effective 1 July 2020/);
   assert.doesNotMatch(text, /\$\s?\d/);
   assert.doesNotMatch(text, /\b\d{1,3}(?:,\d{3})+(?:\.\d+)?\b/);
   assert.doesNotMatch(text, /\b\d{5,}\b/);
@@ -112,10 +120,20 @@ test("llms.txt names the site, stays under 2 KB, and lists 3 to 5 site URLs with
   assert.doesNotMatch(text, /OpenAI|ChatGPT|GPTBot|Perplexity|Claude|Gemini/i);
   assert.doesNotMatch(text, /\b(?:\+?\d[\d\s()-]{8,}\d)\b/);
 
+  const linkLines = text.match(/^- \[[^\]]+\]\(https:\/\/[^)]+\): .+$/gm) ?? [];
+  assert.ok(linkLines.length >= 6, `expected >= 6 structured link lines, got ${linkLines.length}`);
+
+  const allowedHosts = new Set([
+    "www.qbccinsurancecalculator.com.au",
+    "www.qbcc.qld.gov.au",
+    "www.qleave.qld.gov.au",
+  ]);
   const urls = text.match(/https?:\/\/[^\s)<>"]+/g) ?? [];
-  assert.ok(urls.length >= 3 && urls.length <= 5, `found ${urls.length} absolute URLs`);
+  assert.ok(urls.length >= 6, `found ${urls.length} absolute URLs`);
   for (const url of urls) {
-    assert.equal(new URL(url).hostname, "www.qbccinsurancecalculator.com.au");
+    const parsed = new URL(url);
+    assert.equal(parsed.protocol, "https:", `non-https url: ${url}`);
+    assert.ok(allowedHosts.has(parsed.hostname), `disallowed host: ${parsed.hostname}`);
   }
 });
 

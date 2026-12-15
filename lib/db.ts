@@ -25,6 +25,9 @@ export interface LeadRecord {
   total?: number;
   status: LeadStatus;
   source?: string;
+  // Records consent to the one estimate email only; it is not marketing consent
+  // under the Spam Act, and nothing may later use it to email these people.
+  consent?: boolean;
 }
 
 export function getDatabaseUrl(): string {
@@ -203,7 +206,8 @@ async function upsertLead(record: LeadRecord): Promise<boolean> {
       premium,
       total,
       status,
-      source
+      source,
+      consent
     ) VALUES (
       ${record.sessionId},
       ${record.email},
@@ -215,7 +219,8 @@ async function upsertLead(record: LeadRecord): Promise<boolean> {
       ${record.premium ?? null},
       ${record.total ?? null},
       ${record.status},
-      ${record.source ?? null}
+      ${record.source ?? null},
+      ${record.consent ?? false}
     )
     ON CONFLICT (session_id, email)
     DO UPDATE SET
@@ -232,6 +237,7 @@ async function upsertLead(record: LeadRecord): Promise<boolean> {
         ELSE EXCLUDED.status
       END,
       source = COALESCE(EXCLUDED.source, leads.source),
+      consent = leads.consent OR EXCLUDED.consent,
       updated_at = now()
   `;
   return true;

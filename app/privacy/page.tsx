@@ -29,7 +29,7 @@ export default function PrivacyPage() {
             Privacy Policy
           </h1>
           <p className="mt-3 text-sm text-zinc-600 dark:text-zinc-400">
-            Last updated 19 October 2026
+            Last updated 15 December 2026
           </p>
 
           <div className="mt-8 space-y-6 text-sm leading-7 text-zinc-700 dark:text-zinc-300">
@@ -43,7 +43,7 @@ export default function PrivacyPage() {
                 builders, trades and homeowners in Queensland.
               </p>
               <p>
-                The registered legal entity is Leva Solutions Pty Ltd.
+                The registered legal entity is Leva Solutions Pty Ltd (ABN 80 692 829 299).
               </p>
               <p>
                 This policy explains how we handle personal information in line
@@ -68,8 +68,9 @@ export default function PrivacyPage() {
                   including your email, and any name or phone number you enter.
                   If you type a valid email and then leave or close the form
                   without sending it, we may still save that address and any
-                  name or phone number already typed so we can follow up about
-                  the quote.
+                  name or phone number already typed so we can see where the
+                  form isn't working. We don't email you about a form you
+                  didn't send.
                 </li>
                 <li>
                   A random session identifier stored in your browser for this
@@ -96,12 +97,12 @@ export default function PrivacyPage() {
               <ul className="list-disc space-y-2 pl-5">
                 <li>Calculate and show your estimate.</li>
                 <li>
-                  Email you a quote when you ask for one, and contact you about
-                  that quote or related help with QBCC or QLeave estimates.
+                  Email you the estimate you ask for, once. We only email you
+                  again if you reply to us or ask us to.
                 </li>
                 <li>
-                  Keep abandoned or incomplete form details so we can follow up
-                  if you started a quote request.
+                  Keep details from a form you started but didn't send, for up
+                  to 90 days, to fix problems with the form.
                 </li>
                 <li>
                   Understand how the calculator is used, fix problems, and

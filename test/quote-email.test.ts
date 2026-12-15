@@ -28,8 +28,9 @@ test("customer quote email contains the results and the sender identification", 
   assert.match(html, /875\.00/);
   assert.match(html, /2,109\.50/);
   assert.match(html, /Units[\s\S]*?>2</);
-  assert.match(html, /Leva Solutions Pty Ltd/);
+  assert.match(html, /Leva Solutions Pty Ltd, ABN 80 692 829 299/);
   assert.match(html, /chris@levasolutions\.com\.au/);
+  assert.doesNotMatch(html, /(?:\+61|04\d{2}|1300|1800|\(0\d\))\s?\d/);
   assert.doesNotMatch(html, /Striking/i);
   assert.doesNotMatch(html, /strikinggroup/i);
 

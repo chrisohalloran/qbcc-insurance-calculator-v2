@@ -5,7 +5,6 @@ import { getSessionId, quoteInsightFields, sendInsightEvent } from '@/lib/insigh
 
 import { leadFetch } from '@/lib/lead-client'
 import { useEffect, useRef, useState } from "react"
-import Link from "next/link"
 import { Dialog, DialogPanel, DialogTitle, DialogBackdrop } from "@headlessui/react"
 import { Field, Label } from "@/components/catalyst/fieldset"
 import { Input } from "@/components/catalyst/input"
@@ -16,19 +15,10 @@ import { LeadCaptureRequest, ApiResponse, LeadCaptureTrigger, LeadReviewStatus }
 import { track } from "@vercel/analytics"
 import { isValidEmail, normalizeEmail } from "@/lib/validation"
 import { buildQuoteAnalyticsProperties } from "@/lib/lead-segmentation"
+import { LeadEmailNotice } from "@/components/lead-email-notice"
 import { usePostHog } from "posthog-js/react"
 
-export function LeadEmailNotice() {
-  return (
-    <Text className="mt-2 text-xs text-zinc-500 dark:text-zinc-400">
-      We save what you type here so we can send your results and follow up, even if you don't finish. See our{" "}
-      <Link href="/privacy" className="underline underline-offset-2">
-        privacy policy
-      </Link>
-      .
-    </Text>
-  )
-}
+export { LeadEmailNotice }
 
 interface LeadCaptureModalProps {
   isOpen: boolean
@@ -297,6 +287,7 @@ export function LeadCaptureModal({ isOpen, onClose, trigger, quoteData }: LeadCa
               <form onSubmit={handleSubmit} className="space-y-4">
                 <Field>
                   <Label>Email Address *</Label>
+                  <LeadEmailNotice />
                   <Input
                     type="email"
                     value={email}
@@ -319,7 +310,6 @@ export function LeadCaptureModal({ isOpen, onClose, trigger, quoteData }: LeadCa
                       {emailError}
                     </Text>
                   )}
-                  <LeadEmailNotice />
                 </Field>
 
                 <Field>
@@ -378,10 +368,6 @@ export function LeadCaptureModal({ isOpen, onClose, trigger, quoteData }: LeadCa
                     {isSubmitting ? "Sending..." : "Send Quote"}
                   </Button>
                 </div>
-
-                <Text className="text-xs text-zinc-500 dark:text-zinc-400 text-center">
-                  We'll only email you this quote. No spam, ever.
-                </Text>
               </form>
             )}
           </div>

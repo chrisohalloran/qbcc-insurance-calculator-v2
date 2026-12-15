@@ -4,6 +4,12 @@ import {
   type PremiumTableRow,
 } from "./qbcc-tables";
 
+export {
+  NEW_HOME_PREMIUM_TABLE as NEW_HOME_TABLE,
+  ALTERATIONS_PREMIUM_TABLE as ALTERATIONS_TABLE,
+  type PremiumTableRow,
+};
+
 function lookupOfficialTablePremium(
   table: readonly PremiumTableRow[],
   insurableValue: number,

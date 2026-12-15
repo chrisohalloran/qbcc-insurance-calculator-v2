@@ -1,9 +1,17 @@
 import {
+  ALTERATIONS_TABLE,
+  NEW_HOME_TABLE,
   calculateQLDHomeWarrantyPremium,
   calculateMultipleDwellingsPremium,
   calculateQLDRenovationPremium,
   calculateMultipleUnitsPremium,
+  type PremiumTableRow,
 } from "./premium-calculator";
+import {
+  QBCC_TABLE_EFFECTIVE_DATE,
+  QBCC_TABLE_EFFECTIVE_FROM,
+  QBCC_TABLE_METADATA,
+} from "./qbcc-tables";
 import { MAX_UNITS, MIN_INSURABLE_VALUE } from "./validation";
 
 export const SITE_URL = "https://www.qbccinsurancecalculator.com.au";
@@ -15,6 +23,72 @@ export const QLEAVE_SOURCE =
   "https://www.qleave.qld.gov.au/building-and-construction/levy-payers/paying-the-levy/levy-calculator";
 export const MAX_VALUE = 1_000_000_000;
 export type WorkType = "new-construction" | "renovation";
+
+export interface RateTableEntry {
+  readonly effectiveFrom: string;
+  readonly effectiveDate: string;
+  readonly status: "draft" | "official";
+  readonly sourceUrls: Readonly<Record<WorkType, string>>;
+  readonly retrievedOn: Readonly<Record<WorkType, string>>;
+  readonly sha256: Readonly<Record<WorkType, string>>;
+  readonly tables: Readonly<Record<WorkType, readonly PremiumTableRow[]>>;
+}
+
+export const RATE_TABLES: readonly RateTableEntry[] = [
+  {
+    effectiveFrom: QBCC_TABLE_EFFECTIVE_FROM,
+    effectiveDate: QBCC_TABLE_EFFECTIVE_DATE,
+    status: "official",
+    sourceUrls: {
+      "new-construction": QBCC_TABLE_METADATA["new-construction"].sourceUrl,
+      renovation: QBCC_TABLE_METADATA.renovation.sourceUrl,
+    },
+    retrievedOn: {
+      "new-construction": QBCC_TABLE_METADATA["new-construction"].retrievedOn,
+      renovation: QBCC_TABLE_METADATA.renovation.retrievedOn,
+    },
+    sha256: {
+      "new-construction": QBCC_TABLE_METADATA["new-construction"].sha256,
+      renovation: QBCC_TABLE_METADATA.renovation.sha256,
+    },
+    tables: {
+      "new-construction": NEW_HOME_TABLE,
+      renovation: ALTERATIONS_TABLE,
+    },
+  },
+];
+
+export function getOfficialRateTable(
+  tables: readonly RateTableEntry[] = RATE_TABLES,
+): RateTableEntry {
+  const official = tables.filter((entry) => entry.status === "official");
+  if (official.length === 0) {
+    throw new Error("No official QBCC rate table is configured.");
+  }
+  return official.reduce((latest, entry) =>
+    entry.effectiveFrom > latest.effectiveFrom ? entry : latest,
+  );
+}
+
+export function getOfficialRateTableForYear(
+  year: number,
+  tables: readonly RateTableEntry[] = RATE_TABLES,
+): RateTableEntry | null {
+  const prefix = `${year}-`;
+  const match = tables.find(
+    (entry) => entry.status === "official" && entry.effectiveFrom.startsWith(prefix),
+  );
+  return match ?? null;
+}
+
+export function getOfficialRateTableYears(
+  tables: readonly RateTableEntry[] = RATE_TABLES,
+): number[] {
+  return tables
+    .filter((entry) => entry.status === "official")
+    .map((entry) => Number(entry.effectiveFrom.slice(0, 4)))
+    .filter((year) => Number.isInteger(year));
+}
 export interface QuoteInput {
   workType: WorkType;
   insurableValue: number;

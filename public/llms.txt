@@ -16,6 +16,13 @@ On the calculator page, WebMCP can update the visible estimate. It does not emai
 
 - [Calculator](https://www.qbccinsurancecalculator.com.au/): Estimates update as you type.
 - [Premium tables](https://www.qbccinsurancecalculator.com.au/premium-table): Separate tables for new homes and for renovations, alterations, additions and repairs.
+- [Official QBCC premium tables](https://www.qbcc.qld.gov.au/running-your-business/home-warranty-insurance-obligations/take-out-home-warranty-cover): Official QBCC source for the premium tables effective 1 July 2020.
 - [Cost guide](https://www.qbccinsurancecalculator.com.au/costs): List the premium and the QLeave levy separately.
 - [FAQ](https://www.qbccinsurancecalculator.com.au/faq): When cover is required, who pays, and how accurate the calculator is.
 - [Who needs cover](https://www.qbccinsurancecalculator.com.au/who-needs-it): The licensed contractor takes out the policy with QBCC.
+
+## MCP
+
+- [MCP endpoint](https://www.qbccinsurancecalculator.com.au/mcp): Read-only, no sign-in streamable HTTP endpoint for AI agents. Estimate only; independent of QBCC, so confirm final figures with QBCC and QLeave.
+- `premium_calculator`: Estimates QBCC home warranty insurance premium, QLeave levy, total, and shareable estimate link.
+- `premium_table_lookup`: Looks up official QBCC premium table rows by insurable value or value range.
