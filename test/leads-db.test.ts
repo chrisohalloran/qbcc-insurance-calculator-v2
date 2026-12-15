@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { NextRequest } from "next/server";
-import { db } from "../lib/db";
+import { db, normalizeLeadRecordForStorage } from "../lib/db";
 
 function leadRequest(email: string, key: string, forwardedFor: string) {
   return new NextRequest(
@@ -193,4 +193,32 @@ test("configured database failure without another sink returns an error", async 
   );
   assert.equal(response.status, 502);
   assert.equal((await response.json()).success, false);
+});
+
+test("partial lead storage strips email and consent while preserving name and phone; submitted lead keeps email", () => {
+  const partialStored = normalizeLeadRecordForStorage({
+    sessionId: "session-partial-strip",
+    email: "should-not-be-stored@example.com",
+    name: "Sam Builder",
+    phone: "0400 111 222",
+    status: "partial",
+    consent: true,
+    source: "post-calculation",
+  });
+  assert.equal(partialStored.email, "");
+  assert.equal(partialStored.consent, false);
+  assert.equal(partialStored.name, "Sam Builder");
+  assert.equal(partialStored.phone, "0400 111 222");
+
+  const submittedStored = normalizeLeadRecordForStorage({
+    sessionId: "session-submitted-keep",
+    email: "sent-quote@example.com",
+    name: "Sam Builder",
+    phone: "0400 111 222",
+    status: "submitted",
+    consent: true,
+    source: "post-calculation",
+  });
+  assert.equal(submittedStored.email, "sent-quote@example.com");
+  assert.equal(submittedStored.consent, true);
 });

@@ -24,26 +24,26 @@ function request(
   return new NextRequest(url, init);
 }
 
-test("insight event schema accepts calc runs and partial leads", () => {
+test("insight event schema accepts calc runs and partial leads (stripping email)", () => {
   assert.equal(parseInsightEvent(validCalc).success, true);
+  const partialWithEmail = parseInsightEvent({
+    event: "lead_partial",
+    session_id: validCalc.session_id,
+    email: "builder@example.com",
+    name: "Sam",
+    phone: "0400 000 000",
+  });
+  assert.equal(partialWithEmail.success, true);
+  assert.equal("email" in partialWithEmail.data, false);
   assert.equal(
     parseInsightEvent({
       event: "lead_partial",
       session_id: validCalc.session_id,
-      email: "builder@example.com",
       name: "Sam",
     }).success,
     true,
   );
   assert.equal(parseInsightEvent({ event: "unknown" }).success, false);
-  assert.equal(
-    parseInsightEvent({
-      ...validCalc,
-      event: "lead_partial",
-      email: "not-an-email",
-    }).success,
-    false,
-  );
 });
 
 test("POST /api/insights/event validates, persists, and rejects bad requests", async (t) => {
@@ -142,6 +142,7 @@ test("POST /api/insights/event validates, persists, and rejects bad requests", a
         session_id: validCalc.session_id,
         email: "Builder@Example.com",
         name: "Sam",
+        phone: "0400 111 222",
         source: "post-calculation",
         consent: true,
         work_type: "renovation",
@@ -156,9 +157,9 @@ test("POST /api/insights/event validates, persists, and rejects bad requests", a
   assert.equal(upserts.length, 1);
   assert.deepEqual(upserts[0], {
     sessionId: validCalc.session_id,
-    email: "builder@example.com",
+    email: "",
     name: "Sam",
-    phone: undefined,
+    phone: "0400 111 222",
     workType: "renovation",
     insurableValue: 80000,
     numUnits: 1,

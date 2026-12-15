@@ -1,5 +1,5 @@
 export const LEAD_EMAIL_CONSENT_PREFIX =
-  "We'll email you this estimate once and won't add you to a mailing list. We keep your email with the estimate for up to 2 years. If you start typing and don't send, we may keep what you entered for up to 90 days. See our ";
+  "We'll email you this estimate once and won't add you to a mailing list. We keep your email with the estimate for up to 2 years. If you start typing and don't send, we may keep what you entered, but not your email, for up to 90 days. See our ";
 
 export const LEAD_EMAIL_CONSENT_LINK_TEXT = "privacy policy";
 

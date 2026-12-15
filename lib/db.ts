@@ -188,11 +188,25 @@ async function insertCalcRun(record: CalcRunRecord): Promise<boolean> {
   return true;
 }
 
+export function normalizeLeadRecordForStorage(record: LeadRecord): LeadRecord {
+  if (record.status === "partial") {
+    return {
+      ...record,
+      // Partial (unsent) saves must never store an email address or consent.
+      email: "",
+      consent: false,
+    };
+  }
+  return record;
+}
+
 async function upsertLead(record: LeadRecord): Promise<boolean> {
   const sql = getSql();
   if (!sql) {
     return false;
   }
+
+  const normalized = normalizeLeadRecordForStorage(record);
 
   await sql`
     INSERT INTO leads (
@@ -209,18 +223,18 @@ async function upsertLead(record: LeadRecord): Promise<boolean> {
       source,
       consent
     ) VALUES (
-      ${record.sessionId},
-      ${record.email},
-      ${record.name ?? null},
-      ${record.phone ?? null},
-      ${record.workType ?? null},
-      ${record.insurableValue ?? null},
-      ${record.numUnits ?? null},
-      ${record.premium ?? null},
-      ${record.total ?? null},
-      ${record.status},
-      ${record.source ?? null},
-      ${record.consent ?? false}
+      ${normalized.sessionId},
+      ${normalized.email},
+      ${normalized.name ?? null},
+      ${normalized.phone ?? null},
+      ${normalized.workType ?? null},
+      ${normalized.insurableValue ?? null},
+      ${normalized.numUnits ?? null},
+      ${normalized.premium ?? null},
+      ${normalized.total ?? null},
+      ${normalized.status},
+      ${normalized.source ?? null},
+      ${normalized.consent ?? false}
     )
     ON CONFLICT (session_id, email)
     DO UPDATE SET

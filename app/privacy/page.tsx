@@ -66,11 +66,11 @@ export default function PrivacyPage() {
                 <li>
                   Contact details you type into a quote or waitlist form,
                   including your email, and any name or phone number you enter.
-                  If you type a valid email and then leave or close the form
-                  without sending it, we may still save that address and any
-                  name or phone number already typed so we can see where the
-                  form isn't working. We don't email you about a form you
-                  didn't send.
+                  If you start a quote or waitlist form and leave without
+                  sending it, we may save the calculator details and any name or
+                  phone number you've already typed, but not your email, so we
+                  can see where the form isn't working. We don't contact you
+                  about a form you didn't send.
                 </li>
                 <li>
                   A random session identifier stored in your browser for this
@@ -101,8 +101,8 @@ export default function PrivacyPage() {
                   again if you reply to us or ask us to.
                 </li>
                 <li>
-                  Keep details from a form you started but didn't send, for up
-                  to 90 days, to fix problems with the form.
+                  Keep details from a form you started but didn't send, but not
+                  your email, for up to 90 days, to fix problems with the form.
                 </li>
                 <li>
                   Understand how the calculator is used, fix problems, and

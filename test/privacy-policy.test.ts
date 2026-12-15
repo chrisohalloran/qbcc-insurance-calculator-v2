@@ -36,7 +36,7 @@ test("privacy policy names the overseas email and database processors and matche
   );
   assert.ok(
     text.includes(
-      "so we can see where the form isn't working. We don't email you about a form you didn't send.",
+      "If you start a quote or waitlist form and leave without sending it, we may save the calculator details and any name or phone number you've already typed, but not your email, so we can see where the form isn't working. We don't contact you about a form you didn't send.",
     ),
   );
   assert.ok(
@@ -46,7 +46,12 @@ test("privacy policy names the overseas email and database processors and matche
   );
   assert.ok(
     text.includes(
-      "Keep details from a form you started but didn't send, for up to 90 days, to fix problems with the form.",
+      "Keep details from a form you started but didn't send, but not your email, for up to 90 days, to fix problems with the form.",
+    ),
+  );
+  assert.ok(
+    text.includes(
+      "If you do not want us to save or use your email, do not enter it in the form.",
     ),
   );
   assert.match(text, /delete those details after 90 days/);

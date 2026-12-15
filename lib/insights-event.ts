@@ -1,14 +1,11 @@
 import { z } from "zod";
 import { db } from "@/lib/db";
 import {
-  LEAD_EMAIL_MAX_LENGTH,
   LEAD_NAME_MAX_LENGTH,
   LEAD_PHONE_MAX_LENGTH,
-  leadEmailError,
   optionalTrimmedText,
   sessionIdSchema,
 } from "@/lib/lead-validation";
-import { normalizeEmail } from "@/lib/validation";
 
 const optionalNumber = z.preprocess((value) => {
   if (value === null || value === undefined || value === "") return undefined;
@@ -27,33 +24,23 @@ export const calcRunEventSchema = z.object({
   rate_version: optionalTrimmedText(120),
 });
 
-export const leadPartialEventSchema = z
-  .object({
-    event: z.literal("lead_partial"),
-    session_id: sessionIdSchema(true),
-    email: z.string().max(LEAD_EMAIL_MAX_LENGTH),
-    name: optionalTrimmedText(LEAD_NAME_MAX_LENGTH),
-    phone: optionalTrimmedText(LEAD_PHONE_MAX_LENGTH),
-    work_type: optionalTrimmedText(64),
-    insurable_value: optionalNumber,
-    num_units: z.preprocess((value) => {
-      if (value === null || value === undefined || value === "") return undefined;
-      return value;
-    }, z.number().int().min(1).max(1000).optional()),
-    premium: optionalNumber,
-    total: optionalNumber,
-    source: optionalTrimmedText(64),
-  })
-  .superRefine((value, ctx) => {
-    const error = leadEmailError(value.email);
-    if (error) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        path: ["email"],
-        message: error,
-      });
-    }
-  });
+// Partial (unsent) lead beacons strip email at parse and persist time;
+// only name, phone, and calculator details are kept for up to 90 days.
+export const leadPartialEventSchema = z.object({
+  event: z.literal("lead_partial"),
+  session_id: sessionIdSchema(true),
+  name: optionalTrimmedText(LEAD_NAME_MAX_LENGTH),
+  phone: optionalTrimmedText(LEAD_PHONE_MAX_LENGTH),
+  work_type: optionalTrimmedText(64),
+  insurable_value: optionalNumber,
+  num_units: z.preprocess((value) => {
+    if (value === null || value === undefined || value === "") return undefined;
+    return value;
+  }, z.number().int().min(1).max(1000).optional()),
+  premium: optionalNumber,
+  total: optionalNumber,
+  source: optionalTrimmedText(64),
+});
 
 export const insightEventSchema = z.discriminatedUnion("event", [
   calcRunEventSchema,
@@ -75,7 +62,7 @@ export async function persistInsightEvent(event: InsightEvent): Promise<boolean>
     if (event.event === "lead_partial") {
       return await db.upsertLead({
         sessionId: event.session_id,
-        email: normalizeEmail(event.email),
+        email: "",
         name: event.name,
         phone: event.phone,
         workType: event.work_type,
