@@ -59,8 +59,6 @@ test("a partial lead event is stored and never emailed or exported", async (t) =
   const stored = await persistInsightEvent({
     event: "lead_partial",
     session_id: "session-partial-1",
-    name: "Sam",
-    phone: "0400 111 222",
     source: "post-calculation",
     work_type: "renovation",
     insurable_value: 80000,
@@ -71,7 +69,7 @@ test("a partial lead event is stored and never emailed or exported", async (t) =
 
   assert.equal(stored, true);
   assert.deepEqual(calls, [
-    { status: "partial", email: "", name: "Sam", phone: "0400 111 222" },
+    { status: "partial", email: "", name: undefined, phone: undefined },
   ]);
   assert.equal(fetches, 0);
 
@@ -82,7 +80,7 @@ test("a partial lead event is stored and never emailed or exported", async (t) =
   const partialFnStart = modalSource.indexOf("const sendPartialLead");
   const partialFnEnd = modalSource.indexOf("const trackDismissed", partialFnStart);
   const partialFnBody = modalSource.slice(partialFnStart, partialFnEnd);
-  assert.doesNotMatch(partialFnBody, /email:/);
+  assert.doesNotMatch(partialFnBody, /\b(?:email|name|phone):/);
 
   const insights = readFileSync(
     new URL("../lib/insights-event.ts", import.meta.url),

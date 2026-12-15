@@ -6,7 +6,7 @@ import { LeadEmailNotice } from "../components/lead-capture-modal";
 import { LEAD_EMAIL_CONSENT_TEXT } from "../lib/lead-consent";
 
 const EXPECTED_NOTICE =
-  "We'll email you this estimate once and won't add you to a mailing list. We keep your email with the estimate for up to 2 years. If you start typing and don't send, we may keep what you entered, but not your email, for up to 90 days. See our privacy policy.";
+  "We'll email you this estimate once and won't add you to a mailing list. We keep your email with the estimate for up to 2 years. If you start typing and don't send, we may keep what you entered, but not your name, email or phone number, for up to 90 days. See our privacy policy.";
 
 test("shared consent constant matches Tom's exact legal wording and links to /privacy", () => {
   assert.equal(LEAD_EMAIL_CONSENT_TEXT, EXPECTED_NOTICE);

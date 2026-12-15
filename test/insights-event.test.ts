@@ -24,22 +24,25 @@ function request(
   return new NextRequest(url, init);
 }
 
-test("insight event schema accepts calc runs and partial leads (stripping email)", () => {
+test("insight event schema accepts calc runs and partial leads (stripping email, name, and phone)", () => {
   assert.equal(parseInsightEvent(validCalc).success, true);
-  const partialWithEmail = parseInsightEvent({
+  const partialWithPii = parseInsightEvent({
     event: "lead_partial",
     session_id: validCalc.session_id,
     email: "builder@example.com",
     name: "Sam",
     phone: "0400 000 000",
+    work_type: "renovation",
   });
-  assert.equal(partialWithEmail.success, true);
-  assert.equal("email" in partialWithEmail.data, false);
+  assert.equal(partialWithPii.success, true);
+  assert.equal("email" in partialWithPii.data, false);
+  assert.equal("name" in partialWithPii.data, false);
+  assert.equal("phone" in partialWithPii.data, false);
   assert.equal(
     parseInsightEvent({
       event: "lead_partial",
       session_id: validCalc.session_id,
-      name: "Sam",
+      work_type: "new-construction",
     }).success,
     true,
   );
@@ -158,8 +161,8 @@ test("POST /api/insights/event validates, persists, and rejects bad requests", a
   assert.deepEqual(upserts[0], {
     sessionId: validCalc.session_id,
     email: "",
-    name: "Sam",
-    phone: "0400 111 222",
+    name: undefined,
+    phone: undefined,
     workType: "renovation",
     insurableValue: 80000,
     numUnits: 1,

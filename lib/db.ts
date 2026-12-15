@@ -192,8 +192,10 @@ export function normalizeLeadRecordForStorage(record: LeadRecord): LeadRecord {
   if (record.status === "partial") {
     return {
       ...record,
-      // Partial (unsent) saves must never store an email address or consent.
+      // Partial (unsent) saves must never store personal information or consent.
       email: "",
+      name: undefined,
+      phone: undefined,
       consent: false,
     };
   }

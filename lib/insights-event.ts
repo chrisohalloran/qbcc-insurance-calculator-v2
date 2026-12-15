@@ -1,8 +1,6 @@
 import { z } from "zod";
 import { db } from "@/lib/db";
 import {
-  LEAD_NAME_MAX_LENGTH,
-  LEAD_PHONE_MAX_LENGTH,
   optionalTrimmedText,
   sessionIdSchema,
 } from "@/lib/lead-validation";
@@ -24,13 +22,11 @@ export const calcRunEventSchema = z.object({
   rate_version: optionalTrimmedText(120),
 });
 
-// Partial (unsent) lead beacons strip email at parse and persist time;
-// only name, phone, and calculator details are kept for up to 90 days.
+// Partial (unsent) lead beacons strip email, name, and phone at parse and
+// persist time; only calculator details are kept for up to 90 days.
 export const leadPartialEventSchema = z.object({
   event: z.literal("lead_partial"),
   session_id: sessionIdSchema(true),
-  name: optionalTrimmedText(LEAD_NAME_MAX_LENGTH),
-  phone: optionalTrimmedText(LEAD_PHONE_MAX_LENGTH),
   work_type: optionalTrimmedText(64),
   insurable_value: optionalNumber,
   num_units: z.preprocess((value) => {
@@ -63,8 +59,8 @@ export async function persistInsightEvent(event: InsightEvent): Promise<boolean>
       return await db.upsertLead({
         sessionId: event.session_id,
         email: "",
-        name: event.name,
-        phone: event.phone,
+        name: undefined,
+        phone: undefined,
         workType: event.work_type,
         insurableValue: event.insurable_value,
         numUnits: event.num_units,

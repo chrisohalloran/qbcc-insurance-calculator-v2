@@ -195,7 +195,7 @@ test("configured database failure without another sink returns an error", async 
   assert.equal((await response.json()).success, false);
 });
 
-test("partial lead storage strips email and consent while preserving name and phone; submitted lead keeps email", () => {
+test("partial lead storage strips email, name, phone, and consent; submitted lead keeps them", () => {
   const partialStored = normalizeLeadRecordForStorage({
     sessionId: "session-partial-strip",
     email: "should-not-be-stored@example.com",
@@ -206,9 +206,9 @@ test("partial lead storage strips email and consent while preserving name and ph
     source: "post-calculation",
   });
   assert.equal(partialStored.email, "");
+  assert.equal(partialStored.name, undefined);
+  assert.equal(partialStored.phone, undefined);
   assert.equal(partialStored.consent, false);
-  assert.equal(partialStored.name, "Sam Builder");
-  assert.equal(partialStored.phone, "0400 111 222");
 
   const submittedStored = normalizeLeadRecordForStorage({
     sessionId: "session-submitted-keep",
@@ -220,5 +220,7 @@ test("partial lead storage strips email and consent while preserving name and ph
     source: "post-calculation",
   });
   assert.equal(submittedStored.email, "sent-quote@example.com");
+  assert.equal(submittedStored.name, "Sam Builder");
+  assert.equal(submittedStored.phone, "0400 111 222");
   assert.equal(submittedStored.consent, true);
 });

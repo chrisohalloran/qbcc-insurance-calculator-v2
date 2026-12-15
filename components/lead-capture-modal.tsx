@@ -80,31 +80,25 @@ export function LeadCaptureModal({ isOpen, onClose, trigger, quoteData }: LeadCa
   }, [])
 
   const sendPartialLead = () => {
-    const trimmedName = name.trim()
-    const trimmedPhone = phone.trim()
-    if ((!email.trim() && !trimmedName && !trimmedPhone) || isSuccess) {
+    if ((!email.trim() && !name.trim() && !phone.trim()) || isSuccess) {
       return
     }
 
-    const fingerprint = JSON.stringify({
-      name: trimmedName,
-      phone: trimmedPhone,
+    const quoteFields = quoteInsightFields({
+      ...quoteData,
+      total: quoteData.premium + quoteData.qleave,
     })
+    const fingerprint = JSON.stringify(quoteFields)
     if (lastPartialRef.current === fingerprint) {
       return
     }
     lastPartialRef.current = fingerprint
 
-    // Partial (unsent) saves never transmit or store the user's email address.
+    // Partial (unsent) saves never transmit or store email, name, or phone.
     sendInsightEvent({
       event: "lead_partial",
-      name: trimmedName || undefined,
-      phone: trimmedPhone || undefined,
       source: "post-calculation",
-      ...quoteInsightFields({
-        ...quoteData,
-        total: quoteData.premium + quoteData.qleave,
-      }),
+      ...quoteFields,
     })
   }
 
