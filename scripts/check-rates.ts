@@ -1,9 +1,12 @@
+import { extractPdfPageTexts } from './sync-qbcc-tables';
+
 const QBCC_URL = 'https://www.qbcc.qld.gov.au/running-your-business/home-warranty-insurance-obligations/calculating-premium';
 // Known current PDF identifiers - if these change, the table might have updated
 const KNOWN_PDF_PATTERNS = [
   'hwi-premium-table-2701-new-home-construction.pdf',
   'hwi-premium-table-2701-alterations.pdf'
 ];
+const EXPECTED_EFFECTIVE_NOTICE = 'EFFECTIVE 1 JULY 2020';
 
 const QLEAVE_URL = 'https://www.qleave.qld.gov.au/building-and-construction/levy-payers/paying-the-levy/levy-calculator?levy-calculator_submit=Calculate';
 const KNOWN_QLEAVE_RATE = '0.575';
@@ -32,7 +35,7 @@ async function checkRates() {
     console.log(`Checking QBCC URL: ${QBCC_URL}`);
     const qbccResponse = await fetchChecked(QBCC_URL);
     const qbccHtml = await qbccResponse.text();
-    
+
     for (const pdf of KNOWN_PDF_PATTERNS) {
       if (!qbccHtml.includes(pdf)) {
         console.error(`⚠️  WARNING: Could not find PDF link for ${pdf}. The file name may have changed (indicating a rate update).`);
@@ -41,13 +44,19 @@ async function checkRates() {
         const pdfUrl = new URL(`/sites/default/files/documents/${pdf}`, QBCC_URL).toString();
         const pdfResponse = await fetchChecked(pdfUrl);
         const contentType = pdfResponse.headers.get('content-type') ?? '';
-        const pdfBytes = (await pdfResponse.arrayBuffer()).byteLength;
+        const pdfBuffer = Buffer.from(await pdfResponse.arrayBuffer());
 
-        if (!contentType.includes('application/pdf') || pdfBytes < 50_000) {
-          console.error(`⚠️  WARNING: ${pdf} did not return a substantive PDF (${contentType}, ${pdfBytes} bytes).`);
+        if (!contentType.includes('application/pdf') || pdfBuffer.byteLength < 50_000) {
+          console.error(`⚠️  WARNING: ${pdf} did not return a substantive PDF (${contentType}, ${pdfBuffer.byteLength} bytes).`);
           hasChanges = true;
         } else {
-          console.log(`✅  Confirmed current PDF: ${pdf} (${pdfBytes} bytes)`);
+          const { page1Text } = extractPdfPageTexts(pdfBuffer);
+          if (!page1Text.toUpperCase().includes(EXPECTED_EFFECTIVE_NOTICE)) {
+            console.error(`⚠️  WARNING: ${pdf} page 1 no longer contains "${EXPECTED_EFFECTIVE_NOTICE}".`);
+            hasChanges = true;
+          } else {
+            console.log(`✅  Confirmed current PDF: ${pdf} (${pdfBuffer.byteLength} bytes, "${EXPECTED_EFFECTIVE_NOTICE}" on page 1)`);
+          }
         }
       }
     }
