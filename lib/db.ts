@@ -25,6 +25,9 @@ export interface LeadRecord {
   total?: number;
   status: LeadStatus;
   source?: string;
+  // Records consent to the one estimate email only; it is not marketing consent
+  // under the Spam Act, and nothing may later use it to email these people.
+  consent?: boolean;
 }
 
 export function getDatabaseUrl(): string {
@@ -185,11 +188,27 @@ async function insertCalcRun(record: CalcRunRecord): Promise<boolean> {
   return true;
 }
 
+export function normalizeLeadRecordForStorage(record: LeadRecord): LeadRecord {
+  if (record.status === "partial") {
+    return {
+      ...record,
+      // Partial (unsent) saves must never store personal information or consent.
+      email: "",
+      name: undefined,
+      phone: undefined,
+      consent: false,
+    };
+  }
+  return record;
+}
+
 async function upsertLead(record: LeadRecord): Promise<boolean> {
   const sql = getSql();
   if (!sql) {
     return false;
   }
+
+  const normalized = normalizeLeadRecordForStorage(record);
 
   await sql`
     INSERT INTO leads (
@@ -203,19 +222,21 @@ async function upsertLead(record: LeadRecord): Promise<boolean> {
       premium,
       total,
       status,
-      source
+      source,
+      consent
     ) VALUES (
-      ${record.sessionId},
-      ${record.email},
-      ${record.name ?? null},
-      ${record.phone ?? null},
-      ${record.workType ?? null},
-      ${record.insurableValue ?? null},
-      ${record.numUnits ?? null},
-      ${record.premium ?? null},
-      ${record.total ?? null},
-      ${record.status},
-      ${record.source ?? null}
+      ${normalized.sessionId},
+      ${normalized.email},
+      ${normalized.name ?? null},
+      ${normalized.phone ?? null},
+      ${normalized.workType ?? null},
+      ${normalized.insurableValue ?? null},
+      ${normalized.numUnits ?? null},
+      ${normalized.premium ?? null},
+      ${normalized.total ?? null},
+      ${normalized.status},
+      ${normalized.source ?? null},
+      ${normalized.consent ?? false}
     )
     ON CONFLICT (session_id, email)
     DO UPDATE SET
@@ -232,6 +253,7 @@ async function upsertLead(record: LeadRecord): Promise<boolean> {
         ELSE EXCLUDED.status
       END,
       source = COALESCE(EXCLUDED.source, leads.source),
+      consent = leads.consent OR EXCLUDED.consent,
       updated_at = now()
   `;
   return true;

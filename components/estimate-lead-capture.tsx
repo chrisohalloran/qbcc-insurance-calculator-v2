@@ -14,6 +14,7 @@ import { EnvelopeIcon, CheckCircleIcon } from "@heroicons/react/24/outline"
 import { LeadCaptureRequest, ApiResponse, LeadReviewStatus } from "@/lib/types"
 import { isValidEmail, normalizeEmail } from "@/lib/validation"
 import { buildQuoteAnalyticsProperties } from "@/lib/lead-segmentation"
+import { LeadEmailNotice } from "@/components/lead-email-notice"
 import { usePostHog } from "posthog-js/react"
 
 interface EstimateLeadCaptureProps {
@@ -183,6 +184,7 @@ export function EstimateLeadCapture({ quoteData }: EstimateLeadCaptureProps) {
             <form onSubmit={handleSubmit} className="space-y-4">
               <Field>
                 <Label>Email Address</Label>
+                <LeadEmailNotice />
                 <Input
                   type="email"
                   value={email}
@@ -221,10 +223,6 @@ export function EstimateLeadCapture({ quoteData }: EstimateLeadCaptureProps) {
               >
                 {isSubmitting ? "Sending..." : "Email Quote to Me"}
               </Button>
-
-              <Text className="text-xs text-zinc-500 dark:text-zinc-400 text-center">
-                We'll only email you this quote. No spam, ever.
-              </Text>
             </form>
           </>
         )}

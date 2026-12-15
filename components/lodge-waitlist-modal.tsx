@@ -15,6 +15,7 @@ import { usePostHog } from "posthog-js/react"
 import { isValidEmail, normalizeEmail } from "@/lib/validation"
 import { buildQuoteAnalyticsProperties } from "@/lib/lead-segmentation"
 import { ApiResponse, LeadReviewStatus } from "@/lib/types"
+import { WaitlistEmailNotice } from "@/components/lead-email-notice"
 
 interface LodgeWaitlistModalProps {
   isOpen: boolean
@@ -196,6 +197,7 @@ export function LodgeWaitlistModal({ isOpen, onClose, quoteData }: LodgeWaitlist
                 <form onSubmit={handleSubmit} className="space-y-4">
                   <Field>
                     <Label>Email Address</Label>
+                    <WaitlistEmailNotice />
                     <Input
                       type="email"
                       value={email}

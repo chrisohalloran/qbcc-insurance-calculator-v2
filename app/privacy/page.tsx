@@ -29,7 +29,7 @@ export default function PrivacyPage() {
             Privacy Policy
           </h1>
           <p className="mt-3 text-sm text-zinc-600 dark:text-zinc-400">
-            Last updated 19 October 2026
+            Last updated 15 December 2026
           </p>
 
           <div className="mt-8 space-y-6 text-sm leading-7 text-zinc-700 dark:text-zinc-300">
@@ -43,7 +43,7 @@ export default function PrivacyPage() {
                 builders, trades and homeowners in Queensland.
               </p>
               <p>
-                The registered legal entity is Leva Solutions Pty Ltd.
+                The registered legal entity is Leva Solutions Pty Ltd (ABN 80 692 829 299).
               </p>
               <p>
                 This policy explains how we handle personal information in line
@@ -66,10 +66,11 @@ export default function PrivacyPage() {
                 <li>
                   Contact details you type into a quote or waitlist form,
                   including your email, and any name or phone number you enter.
-                  If you type a valid email and then leave or close the form
-                  without sending it, we may still save that address and any
-                  name or phone number already typed so we can follow up about
-                  the quote.
+                  If you start a quote or waitlist form and leave without
+                  sending it, we may save the calculator details you entered,
+                  but not your name, email or phone number, so we can see where
+                  the form isn't working. We don't contact you about a form you
+                  didn't send.
                 </li>
                 <li>
                   A random session identifier stored in your browser for this
@@ -96,12 +97,17 @@ export default function PrivacyPage() {
               <ul className="list-disc space-y-2 pl-5">
                 <li>Calculate and show your estimate.</li>
                 <li>
-                  Email you a quote when you ask for one, and contact you about
-                  that quote or related help with QBCC or QLeave estimates.
+                  Email you the estimate you ask for, once. We only email you
+                  again if you reply to us or ask us to.
                 </li>
                 <li>
-                  Keep abandoned or incomplete form details so we can follow up
-                  if you started a quote request.
+                  Email you when lodging opens, if you join the waitlist. Every
+                  email has an unsubscribe link.
+                </li>
+                <li>
+                  Keep details from a form you started but didn't send, but not
+                  your name, email or phone number, for up to 90 days, to fix
+                  problems with the form.
                 </li>
                 <li>
                   Understand how the calculator is used, fix problems, and
@@ -137,7 +143,7 @@ export default function PrivacyPage() {
                 We do not sell your contact details.
               </p>
               <p>
-                If you start a quote form but don't send it, we delete those details after 90 days. We keep quote requests you send for 2 years, then delete them. Calculator runs linked to your details are deleted with them, and other calculator runs are deleted after 2 years.
+                If you start a quote form but don't send it, we delete those details after 90 days. We keep quote requests you send for 2 years, then delete them. Calculator runs linked to your details are deleted with them, and other calculator runs are deleted after 2 years. We keep waitlist emails for up to 2 years, then delete them. You can ask us to delete yours at any time by emailing chris@levasolutions.com.au.
               </p>
             </section>
 

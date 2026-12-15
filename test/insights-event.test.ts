@@ -24,26 +24,29 @@ function request(
   return new NextRequest(url, init);
 }
 
-test("insight event schema accepts calc runs and partial leads", () => {
+test("insight event schema accepts calc runs and partial leads (stripping email, name, and phone)", () => {
   assert.equal(parseInsightEvent(validCalc).success, true);
+  const partialWithPii = parseInsightEvent({
+    event: "lead_partial",
+    session_id: validCalc.session_id,
+    email: "builder@example.com",
+    name: "Sam",
+    phone: "0400 000 000",
+    work_type: "renovation",
+  });
+  assert.equal(partialWithPii.success, true);
+  assert.equal("email" in partialWithPii.data, false);
+  assert.equal("name" in partialWithPii.data, false);
+  assert.equal("phone" in partialWithPii.data, false);
   assert.equal(
     parseInsightEvent({
       event: "lead_partial",
       session_id: validCalc.session_id,
-      email: "builder@example.com",
-      name: "Sam",
+      work_type: "new-construction",
     }).success,
     true,
   );
   assert.equal(parseInsightEvent({ event: "unknown" }).success, false);
-  assert.equal(
-    parseInsightEvent({
-      ...validCalc,
-      event: "lead_partial",
-      email: "not-an-email",
-    }).success,
-    false,
-  );
 });
 
 test("POST /api/insights/event validates, persists, and rejects bad requests", async (t) => {
@@ -142,6 +145,7 @@ test("POST /api/insights/event validates, persists, and rejects bad requests", a
         session_id: validCalc.session_id,
         email: "Builder@Example.com",
         name: "Sam",
+        phone: "0400 111 222",
         source: "post-calculation",
         consent: true,
         work_type: "renovation",
@@ -156,8 +160,8 @@ test("POST /api/insights/event validates, persists, and rejects bad requests", a
   assert.equal(upserts.length, 1);
   assert.deepEqual(upserts[0], {
     sessionId: validCalc.session_id,
-    email: "builder@example.com",
-    name: "Sam",
+    email: "",
+    name: undefined,
     phone: undefined,
     workType: "renovation",
     insurableValue: 80000,

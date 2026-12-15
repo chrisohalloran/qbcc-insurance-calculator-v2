@@ -1,6 +1,8 @@
 import { MetadataRoute } from 'next'
 import { guides } from './guides/[slug]/guides-data'
 import { getTendrankPosts } from '@/lib/tendrank-content'
+import { getOfficialYearSitemapEntries } from '@/lib/premium-table-agent'
+import { RATE_TABLES } from '@/lib/quote'
 
 const BASE_URL = 'https://www.qbccinsurancecalculator.com.au'
 
@@ -41,6 +43,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: page.priority,
   }))
 
+  const officialYearPages = getOfficialYearSitemapEntries(RATE_TABLES)
+
   const guidePages = Object.entries(guides).map(([slug, guide]) => ({
     url: `${BASE_URL}/guides/${slug}`,
     lastModified: new Date(guide.updatedDate || guide.publishedDate),
@@ -63,6 +67,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 1,
     },
     ...contentPages,
+    ...officialYearPages,
     ...guidePages,
     ...managedPages.filter(page => !contentPages.some(content => content.url === page.url)),
     ...estimates,

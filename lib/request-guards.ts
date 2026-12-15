@@ -3,8 +3,9 @@ import { NextRequest, NextResponse } from "next/server";
 export const MAX_PUBLIC_BODY_BYTES = 16384;
 export const LEAD_RATE_LIMIT = 10;
 export const INSIGHT_RATE_LIMIT = 60;
+export const MCP_RATE_LIMIT = 60;
 
-export type RateLimitBucket = "leads" | "insights";
+export type RateLimitBucket = "leads" | "insights" | "mcp";
 
 const limiters: Record<
   RateLimitBucket,
@@ -12,6 +13,7 @@ const limiters: Record<
 > = {
   leads: { max: LEAD_RATE_LIMIT, requests: new Map() },
   insights: { max: INSIGHT_RATE_LIMIT, requests: new Map() },
+  mcp: { max: MCP_RATE_LIMIT, requests: new Map() },
 };
 
 export function requestIp(request: NextRequest) {
@@ -38,6 +40,7 @@ export function limited(key: string, bucket: RateLimitBucket = "leads") {
 export function resetPublicRateLimitsForTests() {
   limiters.leads.requests.clear();
   limiters.insights.requests.clear();
+  limiters.mcp.requests.clear();
 }
 
 export function originDenied(

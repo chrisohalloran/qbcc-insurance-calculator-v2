@@ -2,12 +2,22 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ContentLayout } from "@/components/content-layout";
 import {
+  PREMIUM_TABLE_2027_NOTE,
+  PREMIUM_TABLE_COLUMNS,
+  PREMIUM_TABLE_FAQS,
+  PREMIUM_TABLE_H1,
+  PREMIUM_TABLE_INTRO,
+  premiumTableJsonLd,
+} from "@/lib/premium-table-agent";
+import {
   calculateQuote,
   currency,
   quotePath,
   QBCC_SOURCE,
   QLEAVE_SOURCE,
+  RATE_REVIEWED,
 } from "@/lib/quote";
+
 const defaultMetadata: Metadata = {
   title: "QBCC Home Warranty Insurance Table 2026 | Premium Examples",
   description:
@@ -17,30 +27,35 @@ const defaultMetadata: Metadata = {
   },
 };
 export const metadata = defaultMetadata;
+
 const values = [5000, 10000, 20000, 30000, 50000, 75000, 100000, 125000, 150000, 165000, 175000, 200000, 250000, 300000, 350000, 400000, 450000, 500000, 600000, 700000, 800000, 900000, 1000000, 1200000];
+
 export default function PremiumTablePage() {
+  const [whichTableFaq, qleaveFaq, rates2026Faq, insurableValueFaq] =
+    PREMIUM_TABLE_FAQS;
+
   return (
     <ContentLayout
       currentPath="/premium-table"
-      title="QBCC home warranty insurance table 2026"
-      intro="Compare estimates for one dwelling, then adjust the project details in the calculator."
+      title={PREMIUM_TABLE_H1}
+      intro={PREMIUM_TABLE_INTRO}
     >
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(premiumTableJsonLd) }}
+      />
       <p>
-        Published by Leva Solutions. Examples reviewed 13 September 2026. The
+        Published by Leva Solutions. Examples reviewed {RATE_REVIEWED}. The
         calculator uses the QBCC tables effective 1 July 2020; verify the
         applicable table and final premium with QBCC before payment.
       </p>
+      <p>{PREMIUM_TABLE_2027_NOTE}.</p>
       <p>
         <a href={QBCC_SOURCE}>Official QBCC premium tables</a> ·{" "}
         <a href={QLEAVE_SOURCE}>Official QLeave levy calculator</a>
       </p>
-      <h2>Which premium table should I use?</h2>
-      <p>
-        QBCC publishes separate tables for new home construction and for
-        renovations, alterations, additions and repairs. Choose the table that
-        matches the work, then find the band for its insurable value including GST.
-        The examples below are estimates, not a replacement for the full official tables.
-      </p>
+      <h2>{whichTableFaq.question}</h2>
+      <p>{whichTableFaq.answer}</p>
       <p>
         <a href={QBCC_SOURCE}>Download the official QBCC premium tables</a> or{" "}
         <Link href="/guides/new-construction-vs-renovation">compare work types</Link>.
@@ -55,10 +70,9 @@ export default function PremiumTablePage() {
           <caption className="mb-3 text-left text-sm">Estimated premiums for one dwelling (AUD). Select a premium to edit the calculation.</caption>
           <thead>
             <tr>
-              <th>Value incl. GST</th>
-              <th>New home premium</th>
-              <th>Renovation premium</th>
-              <th>QLeave</th>
+              {PREMIUM_TABLE_COLUMNS.map((heading) => (
+                <th key={heading}>{heading}</th>
+              ))}
             </tr>
           </thead>
           <tbody>
@@ -110,26 +124,12 @@ export default function PremiumTablePage() {
         </Link>
         .
       </p>
-      <h2>When does QLeave apply?</h2>
-      <p>
-        The levy is 0.575% when the cost of work reaches $150,000 excluding GST.
-        With 10% GST throughout, this corresponds to $165,000 including GST. Use
-        the separate QLeave cost input if its basis differs from the QBCC
-        insurable value.
-      </p>
-      <h2>Is this a new set of 2026 rates?</h2>
-      <p>
-        The year identifies this guide, not a new rate commencement date. These
-        estimates use the tables effective 1 July 2020. Check QBCC’s official
-        download page for the table applicable when you take out cover.
-      </p>
-      <h2>What is included in the insurable value?</h2>
-      <p>
-        The insurable value is not always the contract price. Owner-supplied
-        materials and the QLeave levy can affect the amount used by QBCC.
-        Confirm that basis before entering a value; the examples do not adjust
-        it automatically for those items.
-      </p>
+      <h2>{qleaveFaq.question}</h2>
+      <p>{qleaveFaq.answer}</p>
+      <h2>{rates2026Faq.question}</h2>
+      <p>{rates2026Faq.answer}</p>
+      <h2>{insurableValueFaq.question}</h2>
+      <p>{insurableValueFaq.answer}</p>
       <p><a href="https://www.qbcc.qld.gov.au/running-your-business/home-warranty-insurance-obligations/calculating-premium">QBCC’s insurable-value guidance</a></p>
       <h2>Multiple dwellings and eligibility</h2>
       <p>

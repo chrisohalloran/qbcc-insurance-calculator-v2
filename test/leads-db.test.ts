@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { NextRequest } from "next/server";
-import { db } from "../lib/db";
+import { db, normalizeLeadRecordForStorage } from "../lib/db";
 
 function leadRequest(email: string, key: string, forwardedFor: string) {
   return new NextRequest(
@@ -127,7 +127,7 @@ test("leads succeed when the database is configured without Resend", async (t) =
   assert.equal(upserts.length, 1);
   assert.equal((upserts[0] as { status: string }).status, "submitted");
   assert.equal((upserts[0] as { email: string }).email, "db-only@example.com");
-  assert.equal("consent" in (upserts[0] as object), false);
+  assert.equal((upserts[0] as { consent?: boolean }).consent, true);
 });
 
 test("lead database failure does not block a successful email path", async (t) => {
@@ -193,4 +193,34 @@ test("configured database failure without another sink returns an error", async 
   );
   assert.equal(response.status, 502);
   assert.equal((await response.json()).success, false);
+});
+
+test("partial lead storage strips email, name, phone, and consent; submitted lead keeps them", () => {
+  const partialStored = normalizeLeadRecordForStorage({
+    sessionId: "session-partial-strip",
+    email: "should-not-be-stored@example.com",
+    name: "Sam Builder",
+    phone: "0400 111 222",
+    status: "partial",
+    consent: true,
+    source: "post-calculation",
+  });
+  assert.equal(partialStored.email, "");
+  assert.equal(partialStored.name, undefined);
+  assert.equal(partialStored.phone, undefined);
+  assert.equal(partialStored.consent, false);
+
+  const submittedStored = normalizeLeadRecordForStorage({
+    sessionId: "session-submitted-keep",
+    email: "sent-quote@example.com",
+    name: "Sam Builder",
+    phone: "0400 111 222",
+    status: "submitted",
+    consent: true,
+    source: "post-calculation",
+  });
+  assert.equal(submittedStored.email, "sent-quote@example.com");
+  assert.equal(submittedStored.name, "Sam Builder");
+  assert.equal(submittedStored.phone, "0400 111 222");
+  assert.equal(submittedStored.consent, true);
 });
