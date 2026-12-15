@@ -382,6 +382,11 @@ async function sendLeadEmails(
     replyTo: lead.email,
   });
 
+  // Waitlist emails (draft_prep_waitlist / lodge_waitlist) are never emailed
+  // to the user here. Any future email sent to a waitlist address must include
+  // a working unsubscribe link and name "Leva Solutions Pty Ltd, ABN 80 692 829 299".
+  // Nothing else may use waitlist emails (no estimate follow-ups, no copying
+  // into other lists/tables, and never written to partial leads).
   if (lead.source !== "post-calculation")
     return { record: true, customer: false };
   try {

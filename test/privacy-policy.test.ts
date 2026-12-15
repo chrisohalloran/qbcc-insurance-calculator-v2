@@ -46,7 +46,17 @@ test("privacy policy names the overseas email and database processors and matche
   );
   assert.ok(
     text.includes(
+      "Email you when lodging opens, if you join the waitlist. Every email has an unsubscribe link.",
+    ),
+  );
+  assert.ok(
+    text.includes(
       "Keep details from a form you started but didn't send, but not your name, email or phone number, for up to 90 days, to fix problems with the form.",
+    ),
+  );
+  assert.ok(
+    text.includes(
+      "We keep waitlist emails until you unsubscribe or we close the waitlist, then delete them.",
     ),
   );
   assert.ok(

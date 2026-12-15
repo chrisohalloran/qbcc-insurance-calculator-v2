@@ -101,6 +101,10 @@ export default function PrivacyPage() {
                   again if you reply to us or ask us to.
                 </li>
                 <li>
+                  Email you when lodging opens, if you join the waitlist. Every
+                  email has an unsubscribe link.
+                </li>
+                <li>
                   Keep details from a form you started but didn't send, but not
                   your name, email or phone number, for up to 90 days, to fix
                   problems with the form.
@@ -139,7 +143,7 @@ export default function PrivacyPage() {
                 We do not sell your contact details.
               </p>
               <p>
-                If you start a quote form but don't send it, we delete those details after 90 days. We keep quote requests you send for 2 years, then delete them. Calculator runs linked to your details are deleted with them, and other calculator runs are deleted after 2 years.
+                If you start a quote form but don't send it, we delete those details after 90 days. We keep quote requests you send for 2 years, then delete them. Calculator runs linked to your details are deleted with them, and other calculator runs are deleted after 2 years. We keep waitlist emails until you unsubscribe or we close the waitlist, then delete them.
               </p>
             </section>
 
